@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 @Controller
-@RequestMapping()
+@RequestMapping(path="/employee")
 public class EmployeeController {
 
     @Autowired
@@ -32,37 +32,33 @@ public class EmployeeController {
     private ActivityRepository activityRepository;
 
     // get all employees
-    @GetMapping("/employees")
+    @GetMapping("/all")
     @ResponseBody
     public List<Employee> getAllEmployees() {
         return employeeRepository.findAll();
     }
 
     // create employee rest api
-    @PostMapping("/employees")
+    @PostMapping("/")
     @ResponseBody
     public Employee createEmployee(@RequestBody Employee employee) {
         return employeeRepository.save(employee);
     }
 
     // get employee by id rest api
-    @GetMapping("/employees/{id}")
+    @GetMapping("/{id}")
     @ResponseBody
     public ResponseEntity<Employee> getEmployeeById(@PathVariable Long id) {
         Optional<Employee> optionalEmployee = employeeRepository.findById(id);
-        if (optionalEmployee.isPresent()) {
-            return ResponseEntity.ok(optionalEmployee.get());
-        } else {
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
+        return optionalEmployee.map(ResponseEntity::ok).orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
     }
 
     // update employee rest api
-    @PutMapping("/employees/{id}")
+    @PutMapping("/{id}")
     @ResponseBody
     public ResponseEntity<Employee> updateEmployee(@PathVariable Long id, @RequestBody Employee employeeDetails) {
         Optional<Employee> optionalEmployee = employeeRepository.findById(id);
-        if (!optionalEmployee.isPresent()) {
+        if (optionalEmployee.isEmpty()) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
 
@@ -75,11 +71,11 @@ public class EmployeeController {
     }
 
     // delete employee rest api
-    @DeleteMapping("/employees/{id}")
+    @DeleteMapping("/{id}")
     @ResponseBody
     public ResponseEntity<Map<String, Boolean>> deleteEmployee(@PathVariable Long id) {
         Optional<Employee> optionalEmployee = employeeRepository.findById(id);
-        if (!optionalEmployee.isPresent()) {
+        if (optionalEmployee.isEmpty()) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
 

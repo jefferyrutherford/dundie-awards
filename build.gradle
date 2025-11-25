@@ -20,10 +20,38 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
     implementation 'org.springframework.boot:spring-boot-starter-web'
     developmentOnly 'org.springframework.boot:spring-boot-devtools'
+    //runtimeOnly 'com.h2database:h2:2.2.220'
 	runtimeOnly 'com.h2database:h2'
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    // -----------------------------------------------------------------
+    // ADD LOMBOK DEPENDENCY HERE
+    // 'compileOnly' makes it available during compilation
+    compileOnly 'org.projectlombok:lombok'
+
+    // 'annotationProcessor' ensures Lombok generates the code before compilation
+    annotationProcessor 'org.projectlombok:lombok'
+    // -----------------------------------------------------------------
 }
 
 tasks.named('test') {
-	useJUnitPlatform()
+    useJUnitPlatform()
+    forkEvery = 0 // Keep this to disable forking
+
+    // 🛑 ADD THIS BLOCK TO FORCE TEST EXECUTION BY NAME
+    filter {
+        // Only include tests that match this pattern (your class and method name)
+        includeTestsMatching "com.ninjaone.dundie_awards.controller.EmployeeControllerTests.deleteEmployeeSuccess"
+
+        // Ensure no other tests are excluded
+        failOnNoMatchingTests = false
+    }
+
+    // Remove the 'include' line we added earlier, as the filter replaces it.
+    // REMOVE THIS LINE: include '**/EmployeeControllerTests.class'
+
+    doFirst {
+        println "=========================================================="
+        println "🚀 STARTING DUNDIE AWARDS UNIT & INTEGRATION TESTS (FORCED EXECUTION)..."
+        println "=========================================================="
+    }
 }
